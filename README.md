@@ -28,7 +28,7 @@ L'application démarre sans aucune clé. Chaque clé ajoute une fonction. Après
 
 | Variable | Sans la clé | Où l'obtenir |
 |---|---|---|
-| `LICHESS_TOKEN` | Coups du répertoire local, sans statistiques | [Jeton Lichess](https://lichess.org/account/oauth/token), aucune permission à cocher |
+| `LICHESS_TOKEN` | Lichess répond parfois sans jeton. S'il refuse : coups du répertoire local, sans statistiques | [Jeton Lichess](https://lichess.org/account/oauth/token), aucune permission à cocher |
 | `YOUTUBE_API_KEY` | Un simple lien de recherche YouTube | [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) |
 | `LLM_MODEL` et `ANTHROPIC_API_KEY` | Un gabarit rédige la réponse | [Console Claude](https://platform.claude.com/), puis `LLM_MODEL=anthropic:claude-haiku-5-5` |
 

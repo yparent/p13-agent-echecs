@@ -25,7 +25,11 @@ class SentenceTransformerEmbedder:
         from sentence_transformers import SentenceTransformer
 
         self.model = SentenceTransformer(model_name)
-        self.dimension = self.model.get_sentence_embedding_dimension()
+        # La méthode a changé de nom dans les versions récentes de sentence-transformers.
+        get_dimension = getattr(
+            self.model, "get_embedding_dimension", self.model.get_sentence_embedding_dimension
+        )
+        self.dimension = get_dimension()
         # Qwen3-Embedding attend une consigne devant les questions, pas devant les documents.
         self.query_options = {"prompt_name": "query"} if "query" in self.model.prompts else {}
 

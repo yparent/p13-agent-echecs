@@ -1,5 +1,7 @@
 # Scénarios de démonstration
 
+Avant de commencer, charger une ouverture : la première recherche après un démarrage prend 6 à 8 secondes, le temps de charger le modèle. Les suivantes prennent environ une seconde.
+
 Les positions se chargent d'un clic sous l'échiquier, dans « Partir d'une ouverture ».
 
 | Scénario | Coups | À montrer |
@@ -24,7 +26,7 @@ curl "http://localhost:8000/api/v1/moves/rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/
 curl "http://localhost:8000/api/v1/evaluate/rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR%20w%20KQkq%20-%200%201"
 
 # Recherche dans les articles
-curl "http://localhost:8000/api/v1/vector-search?q=attaque%20de%20minorit%C3%A9"
+curl "http://localhost:8000/api/v1/vector-search?q=sortir%20la%20dame%20au%20deuxi%C3%A8me%20coup"
 
 # FEN invalide : erreur 400
 curl -i "http://localhost:8000/api/v1/moves/abc"
