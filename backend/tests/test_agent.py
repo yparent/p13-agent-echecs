@@ -112,9 +112,18 @@ def test_llm_can_call_a_tool(monkeypatch):
     call = {"name": "evaluate_position", "args": {"fen": SPANISH}, "id": "1"}
     llm = use_llm(monkeypatch, AIMessage("", tool_calls=[call]), AIMessage("C'est égal."))
     result = analyze(fen=SPANISH, question="Qui est mieux ?")
-    assert result["steps"][-2:] == ["coach", "coach"]
+    assert result["steps"][-3:] == ["coach", "tools", "coach"]
     assert result["answer"] == "C'est égal."
     assert "centipawns" in llm.received[1][-1].content
+
+
+def test_llm_gets_the_main_move_and_french_notation(monkeypatch):
+    llm = use_llm(monkeypatch, AIMessage("**3...a6** ou Nf6 (Ng8-f6), puis Rf1.\n- Fin"))
+    result = analyze(fen=SPANISH)
+    assert result["answer"] == "3...a6 ou Cf6 (Cg8-f6), puis Rf1.\nFin"
+    context = llm.received[0][-1].content
+    assert "Coup principal, le plus joué : a6" in context
+    assert "Cf6" in context and "Nf6" not in context
 
 
 def test_llm_failure_falls_back_to_template(monkeypatch):

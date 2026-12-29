@@ -22,8 +22,13 @@ def search_url(opening: str) -> str:
     return f"https://www.youtube.com/results?search_query={quote_plus(opening + ' chess opening')}"
 
 
-def _keywords(*names: str | None) -> set[str]:
-    words = {w for name in names if name for w in re.findall(r"[\w'-]+", name.lower())}
+def _simplify(text: str) -> str:
+    """Minuscules sans apostrophe : « Queen's » et « Queens » se valent."""
+    return re.sub(r"['’]", "", text.lower())
+
+
+def _keywords(name: str | None) -> set[str]:
+    words = re.findall(r"[\w-]+", _simplify(name or ""))
     return {w for w in words if len(w) > 2} - GENERIC_WORDS
 
 
@@ -66,22 +71,24 @@ def _details(client, ids: list[str]) -> list[dict]:
     return videos
 
 
-def _is_relevant(video: dict, keywords: set[str]) -> bool:
-    title = video["title"].lower()
-    return video["views"] >= settings.youtube_min_views and any(w in title for w in keywords)
+def _is_relevant(video: dict, names: list[set[str]]) -> bool:
+    """Le titre contient tous les mots propres du nom anglais, ou tous ceux du nom français."""
+    title = _simplify(video["title"])
+    named = any(words and all(w in title for w in words) for words in names)
+    return named and video["views"] >= settings.youtube_min_views
 
 
 def search_videos(opening: str, limit: int = 4) -> list[dict]:
     """Vidéos en français d'abord, complétées en anglais, triées par nombre de vues."""
     family = opening.split(":")[0].strip()
-    key = f"youtube:{family.lower()}:{limit}"
+    key = f"videos:{family.lower()}:{limit}"
     if (cached := store.get_cached(key)) is not None:
         return cached
     if not settings.youtube_api_key:
         raise ExternalServiceError("YouTube : clé YOUTUBE_API_KEY absente.")
 
     french = french_title(family)
-    keywords = _keywords(family, french)
+    names = [_keywords(family), _keywords(french)]
     queries = [
         (f"{french or family} ouverture échecs explication", "fr"),
         (f"{family} chess opening tutorial explanation", "en"),
@@ -95,7 +102,7 @@ def search_videos(opening: str, limit: int = 4) -> list[dict]:
             batch = [
                 v
                 for v in _details(client, _search_ids(client, query, language))
-                if _is_relevant(v, keywords)
+                if _is_relevant(v, names)
             ]
             for video in sorted(batch, key=lambda v: -v["views"]):
                 found.setdefault(video["video_id"], video)

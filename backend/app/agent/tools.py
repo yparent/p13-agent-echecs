@@ -8,13 +8,14 @@ from collections.abc import Callable
 
 from langchain_core.tools import tool
 
+from app.agent.coach import localize_moves
 from app.services import engine, lichess, rag, youtube
 from app.services.errors import ExternalServiceError, InvalidPositionError
 
 
 def _safe(call: Callable, *args, **kwargs):
     try:
-        return call(*args, **kwargs)
+        return localize_moves(call(*args, **kwargs))
     except (ExternalServiceError, InvalidPositionError) as exc:
         return {"error": str(exc)}
 

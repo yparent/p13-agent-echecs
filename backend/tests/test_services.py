@@ -193,3 +193,16 @@ def test_youtube_filters_irrelevant_and_unseen_videos(monkeypatch):
 def test_youtube_without_key():
     with pytest.raises(ExternalServiceError, match="YOUTUBE_API_KEY"):
         youtube.search_videos("Ruy Lopez")
+
+
+@pytest.mark.parametrize(
+    ("title", "opening", "expected"),
+    [
+        ("The King's Indian Defense", "King's Pawn Game", False),
+        ("The Queens Gambit explained", "Queen's Gambit", True),
+        ("Ruy Lopez for beginners", "Ruy Lopez", True),
+    ],
+)
+def test_video_title_must_name_the_opening(title, opening, expected):
+    video = {"title": title, "views": 10**7}
+    assert youtube._is_relevant(video, [youtube._keywords(opening)]) is expected

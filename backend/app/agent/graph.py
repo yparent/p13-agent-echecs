@@ -13,7 +13,13 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from app.agent.coach import SYSTEM_PROMPT, display_name, position_context, template_answer
+from app.agent.coach import (
+    SYSTEM_PROMPT,
+    clean_answer,
+    display_name,
+    position_context,
+    template_answer,
+)
 from app.agent.state import AgentState
 from app.agent.tools import TOOLS
 from app.config import settings
@@ -95,6 +101,8 @@ def choose_writer(state: AgentState) -> str:
 def coach(state: AgentState) -> dict:
     history = state.get("messages") or [HumanMessage(position_context(state))]
     turns = sum(message.type == "ai" for message in history)
+    # ToolNode n'écrit pas dans la trace : on y note son passage ici.
+    steps = ["tools", "coach"] if history[-1].type == "tool" else ["coach"]
     llm = get_llm()
     # Au dernier tour, le LLM n'a plus d'outils : il doit conclure.
     model = (
@@ -109,14 +117,14 @@ def coach(state: AgentState) -> dict:
         return {
             "answer": "",
             "warnings": [f"Le modèle de langage est indisponible ({type(exc).__name__})."],
-            "steps": ["coach"],
+            "steps": steps,
         }
     new_messages = [reply] if state.get("messages") else [*history, reply]
     return {
         "messages": new_messages,
-        "answer": "" if reply.tool_calls else reply.text.strip(),
+        "answer": "" if reply.tool_calls else clean_answer(reply.text),
         "answer_source": "llm",
-        "steps": ["coach"],
+        "steps": steps,
     }
 
 
