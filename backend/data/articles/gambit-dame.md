@@ -18,4 +18,4 @@ Avec 2...dxc4, les noirs cèdent le centre pour se développer librement. Essaye
 Dans la variante d'échange cxd5 exd5, les blancs lancent l'attaque de minorité : ils poussent b4 puis b5 pour affaiblir le pion c6. Dans les autres lignes, ils cherchent la poussée e4 ou une pression sur la colonne c.
 
 ## À retenir
-Il ne faut pas s'accrocher au pion c4. Les noirs doivent toujours prévoir comment ils activeront leur fou c8.
+Après 2...dxc4, les noirs ne doivent pas s'accrocher au pion pris en c4. Les noirs doivent toujours prévoir comment ils activeront leur fou c8.
