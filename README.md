@@ -114,6 +114,8 @@ docker compose exec api python -m scripts.evaluate_rag
 
 Les tests du backend simulent Lichess, YouTube, Milvus et le LLM. Stockfish est réel.
 
+La recherche est mesurée sur 13 questions qui ne nomment pas l'ouverture. Avec Qwen3-Embedding-0.6B, le bon article arrive en premier 9 fois sur 13 et dans les trois premiers 12 fois sur 13. Avec le mode `hashing`, c'est 4 et 8 fois.
+
 ## Ajouter des articles
 
 Déposer un fichier Markdown dans `backend/data/articles`, puis :
@@ -123,7 +125,7 @@ docker compose build api
 docker compose run --rm ingest python -m scripts.ingest --force
 ```
 
-`python -m scripts.fetch_wikipedia` récupère aussi les articles d'ouvertures de Wikipédia (licence CC BY-SA, à citer).
+`python -m scripts.fetch_wikipedia` récupère aussi les articles d'ouvertures de Wikipédia (licence CC BY-SA, à citer). Wikipédia limite le débit : si le script s'arrête sur une erreur 429, le relancer plus tard.
 
 ## Limites connues
 

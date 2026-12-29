@@ -44,7 +44,12 @@ def fetch(page: str) -> str:
         "formatversion": 2,
         "titles": page,
     }
-    response = httpx.get(API, params=params, headers=HEADERS, timeout=20)
+    for attempt in range(5):
+        response = httpx.get(API, params=params, headers=HEADERS, timeout=20)
+        if response.status_code != 429:
+            break
+        # Wikipédia limite le débit : on attend de plus en plus longtemps.
+        time.sleep(5 * (attempt + 1))
     response.raise_for_status()
     return response.json()["query"]["pages"][0].get("extract", "")
 
