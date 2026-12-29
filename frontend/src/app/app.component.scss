@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+header {
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--muted);
+  }
+}
+
+main {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+app-agent-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.play {
+  flex: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 1.5em;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.fen {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+
+  code {
+    margin-left: 6px;
+  }
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+
+  span {
+    width: 100%;
+    color: var(--muted);
+  }
+}
+
+@media (max-width: 959px) {
+  main {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  app-agent-panel {
+    width: 100%;
+  }
+}

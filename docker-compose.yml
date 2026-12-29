@@ -1,0 +1,83 @@
+name: p13-agent-echecs
+
+x-api: &api
+  build:
+    context: ./backend
+  image: p13-agent-echecs-api
+  environment: &api-env
+    LICHESS_TOKEN: ${LICHESS_TOKEN:-}
+    YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+    STOCKFISH_DEPTH: ${STOCKFISH_DEPTH:-16}
+    CORS_ORIGINS: http://localhost:${WEB_PORT:-4200}
+    # Dans le réseau Docker, chaque service s'appelle par son nom.
+    MILVUS_URI: http://milvus:19530
+    MONGO_URI: mongodb://mongo:27017
+
+services:
+  frontend:
+    build: ./frontend
+    ports: ["${WEB_PORT:-4200}:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    ports: ["${API_PORT:-8000}:8000"]
+    volumes: ["hf_cache:/root/.cache/huggingface"]
+    depends_on:
+      milvus: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/healthcheck', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+  # Remplit Milvus au premier démarrage, puis s'arrête.
+  ingest:
+    <<: *api
+    command: ["python", "-m", "scripts.ingest"]
+    volumes: ["hf_cache:/root/.cache/huggingface"]
+    depends_on:
+      milvus: { condition: service_healthy }
+
+  # Milvus autonome : etcd intégré et stockage local, comme dans le script officiel
+  # standalone_embed.sh. Un seul conteneur au lieu de trois.
+  milvus:
+    image: milvusdb/milvus:v2.6.27
+    command: ["milvus", "run", "standalone"]
+    security_opt: ["seccomp:unconfined"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+    volumes: ["milvus_data:/var/lib/milvus"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 10s
+      start_period: 60s
+      retries: 12
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    volumes: ["mongo_data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  milvus_data:
+  mongo_data:
+  hf_cache:

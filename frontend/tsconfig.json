@@ -1,0 +1,18 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "sourceMap": true,
+    "experimentalDecorators": true,
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "es2022",
+    "useDefineForClassFields": false,
+    "skipLibCheck": true,
+    "lib": ["es2022", "dom"],
+    "paths": { "ngx-chess-board": ["./projects/ngx-chess-board/src/public-api"] }
+  },
+  "angularCompilerOptions": { "strictTemplates": true, "strictInjectionParameters": true }
+}

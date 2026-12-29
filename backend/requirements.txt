@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+pydantic-settings>=2.6,<3
+httpx>=0.28,<1
+chess>=1.11,<2
+pymilvus>=2.6,<2.7
+sentence-transformers>=5.1,<6
+langgraph>=1.0,<2
+langchain>=1.0,<2
+langchain-anthropic>=1.0,<2
+google-api-python-client>=2.150,<3
+pymongo>=4.10,<5

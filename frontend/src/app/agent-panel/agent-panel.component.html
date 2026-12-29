@@ -1,0 +1,164 @@
+<div class="status" role="status">
+  @if (loading() && started()) {
+    <span class="spinner"></span> L'agent analyse la position…
+  }
+</div>
+
+@if (error(); as message) {
+  <div class="error" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" (click)="ask.emit('')">Réessayer</button>
+  </div>
+}
+
+@if (!started()) {
+  <p class="intro">
+    Commence une partie ou choisis une ouverture sous l'échiquier. L'analyse s'affichera ici.
+  </p>
+}
+
+@if (analysis(); as a) {
+  <div [class.stale]="loading()">
+    <h2>{{ a.opening?.french_name ?? 'Position sans nom' }}</h2>
+    @if (a.opening; as opening) {
+      <p class="eco">{{ opening.eco }} · {{ opening.name }}</p>
+    }
+    @if (a.question) {
+      <p class="question">« {{ a.question }} »</p>
+    }
+    <p class="answer" data-testid="answer">{{ a.answer }}</p>
+
+    @if (a.theory_moves.length) {
+      <h3>Coups théoriques</h3>
+      <ul class="theory">
+        @for (move of a.theory_moves; track move.uci) {
+          <li>
+            <button type="button" (click)="playMove.emit(move.uci)">{{ san(move.san) }}</button>
+            @if (move.games !== null) {
+              <span
+                class="results"
+                role="img"
+                [attr.aria-label]="
+                  'Blancs ' + move.white_pct + ' %, nulles ' + move.draw_pct + ' %, noirs ' + move.black_pct + ' %'
+                "
+              >
+                <i class="white" [style.width.%]="move.white_pct"></i>
+                <i class="draw" [style.width.%]="move.draw_pct"></i>
+                <i class="black" [style.width.%]="move.black_pct"></i>
+              </span>
+              <span class="games">{{ move.games.toLocaleString('fr-FR') }} parties</span>
+            }
+          </li>
+        }
+      </ul>
+      @if (a.theory_source === 'lichess') {
+        <p class="legend">Barres : victoires des blancs, nulles, victoires des noirs.</p>
+      }
+    }
+
+    @if (a.evaluation; as evaluation) {
+      <h3>Hors théorie : l'avis de Stockfish</h3>
+      <div class="gauge" aria-hidden="true"><i [style.width.%]="whiteShare(evaluation)"></i></div>
+      <p class="engine">
+        <strong data-testid="evaluation">{{ evaluationText(evaluation) }}</strong>
+        @if (evaluation.best_move && evaluation.best_move_uci) {
+          Meilleur coup :
+          <button type="button" (click)="playMove.emit(evaluation.best_move_uci)">
+            {{ san(evaluation.best_move) }}
+          </button>
+        }
+      </p>
+      @if (evaluation.principal_variation) {
+        <p class="legend">Suite calculée : {{ san(evaluation.principal_variation) }}</p>
+      }
+    }
+
+    @if (a.knowledge.length) {
+      <h3>Comprendre l'ouverture</h3>
+      @for (passage of a.knowledge; track passage.text) {
+        <details>
+          <summary>{{ passage.text.split(' : ')[0] }}</summary>
+          <p>{{ passage.text.slice(passage.text.indexOf(' : ') + 3) }}</p>
+          <p class="legend">
+            Source :
+            @if (isLink(passage.source)) {
+              <a [href]="passage.source" target="_blank" rel="noopener">Wikipédia</a>
+            } @else {
+              {{ passage.source }}
+            }
+          </p>
+        </details>
+      }
+    }
+
+    <h3>Vidéos</h3>
+    @if (playerUrl(); as url) {
+      <iframe
+        [src]="url"
+        [title]="openVideo()?.title"
+        allow="encrypted-media; picture-in-picture; fullscreen"
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    }
+    <ul class="videos">
+      @for (video of a.videos; track video.video_id) {
+        <li>
+          <button type="button" class="thumb" (click)="openVideo.set(video)">
+            <img [src]="video.thumbnail" alt="" width="128" height="72" />
+            <span>{{ video.title }}</span>
+          </button>
+          <span class="legend">
+            {{ video.channel }} ·
+            <a [href]="video.url" target="_blank" rel="noopener">Ouvrir sur YouTube</a>
+          </span>
+        </li>
+      } @empty {
+        <li>
+          Aucune vidéo à afficher.
+          @if (a.video_search_url; as url) {
+            <a [href]="url" target="_blank" rel="noopener">Chercher sur YouTube</a>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (a.reference_games.length) {
+      <h3>Parties de référence</h3>
+      <ul class="plain">
+        @for (game of a.reference_games; track game.url) {
+          <li>
+            <a [href]="game.url" target="_blank" rel="noopener">{{ game.white }} – {{ game.black }}</a>
+            {{ game.year }}
+          </li>
+        }
+      </ul>
+    }
+
+    @if (a.warnings.length) {
+      <ul class="warnings">
+        @for (warning of a.warnings; track warning) {
+          <li>{{ warning }}</li>
+        }
+      </ul>
+    }
+  </div>
+}
+
+@if (started()) {
+  <form (ngSubmit)="submit()">
+    <label for="question">Pose une question sur cette position</label>
+    <div>
+      <input
+        id="question"
+        name="question"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="Quel est le plan des noirs ?"
+        [(ngModel)]="question"
+      />
+      <button type="submit" class="primary" [disabled]="loading() || !question.trim()">
+        Demander
+      </button>
+    </div>
+  </form>
+}

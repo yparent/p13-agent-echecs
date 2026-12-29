@@ -1,0 +1,48 @@
+<header>
+  <h1>Entraîneur d'ouvertures</h1>
+  <p>Joue un coup : l'agent te dit ce que jouent les maîtres et pourquoi.</p>
+</header>
+
+<main>
+  <section class="play" aria-label="Échiquier" [style.width.px]="boardSize()">
+    <ngx-chess-board
+      #board
+      [size]="boardSize()"
+      [pieceIcons]="icons"
+      [drawDisabled]="true"
+      lightTileColor="#e9e4d4"
+      darkTileColor="#6f8f7f"
+      (moveChange)="onBoardMove()"
+    />
+    <div class="controls">
+      <button type="button" (click)="undo()" [disabled]="!moveList().length">Annuler</button>
+      <button type="button" (click)="playLine([])" [disabled]="!moveList().length">
+        Nouvelle partie
+      </button>
+      <button type="button" (click)="flip()">Retourner</button>
+    </div>
+    <ol class="moves" aria-label="Coups joués">
+      @for (line of moveList(); track $index) {
+        <li>{{ line }}</li>
+      } @empty {
+        <li class="hint">Aucun coup joué</li>
+      }
+    </ol>
+    <p class="fen"><span>FEN</span> <code data-testid="fen">{{ fen() }}</code></p>
+    <div class="demo">
+      <span>Partir d'une ouverture</span>
+      @for (line of demoLines; track line.name) {
+        <button type="button" class="link" (click)="playLine(line.moves)">{{ line.name }}</button>
+      }
+    </div>
+  </section>
+
+  <app-agent-panel
+    [analysis]="analysis()"
+    [loading]="loading()"
+    [error]="error()"
+    [started]="moveList().length > 0"
+    (playMove)="play($event)"
+    (ask)="ask($event)"
+  />
+</main>
