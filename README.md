@@ -114,7 +114,7 @@ docker compose exec api python -m scripts.evaluate_rag
 
 Les tests du backend simulent Lichess, YouTube, Milvus et le LLM. Stockfish est réel.
 
-La recherche est mesurée sur 13 questions qui ne nomment pas l'ouverture. Avec Qwen3-Embedding-0.6B, le bon article arrive en premier 9 fois sur 13 et dans les trois premiers 12 fois sur 13. Avec le mode `hashing`, c'est 4 et 8 fois.
+La recherche est mesurée sur 13 questions qui ne nomment pas l'ouverture. Avec Qwen3-Embedding-0.6B, le bon article arrive en premier 8 fois sur 13 et dans les trois premiers 12 fois sur 13. Avec le mode `hashing`, c'est 4 et 8 fois.
 
 ## Ajouter des articles
 

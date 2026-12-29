@@ -1,5 +1,6 @@
 """Configuration lue dans les variables d'environnement (fichier .env via docker compose)."""
 
+import shutil
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,7 +21,8 @@ class Settings(BaseSettings):
     theory_min_games: int = 5
 
     # Stockfish
-    stockfish_path: str = "/usr/games/stockfish"
+    # Homebrew et Debian ne l'installent pas au même endroit.
+    stockfish_path: str = shutil.which("stockfish") or "/usr/games/stockfish"
     stockfish_depth: int = 16
     stockfish_time: float = 3.0
 
