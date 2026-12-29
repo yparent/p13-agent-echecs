@@ -8,7 +8,7 @@ from collections.abc import Callable
 
 from langchain_core.tools import tool
 
-from app.agent.coach import localize_moves
+from app.agent.coach import describe_evaluation, localize_moves
 from app.services import engine, lichess, rag, youtube
 from app.services.errors import ExternalServiceError, InvalidPositionError
 
@@ -30,7 +30,10 @@ def get_theory_moves(fen: str) -> dict:
 def evaluate_position(fen: str) -> dict:
     """Évaluation Stockfish d'une position FEN : centipawns (positif = avantage blanc), meilleur
     coup et suite principale. À utiliser pour juger un coup précis ou une position hors théorie."""
-    return _safe(engine.evaluate_position, fen)
+    result = _safe(engine.evaluate_position, fen)
+    if "error" not in result:
+        result["jugement"] = describe_evaluation(result)
+    return result
 
 
 @tool

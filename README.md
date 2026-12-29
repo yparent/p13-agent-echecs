@@ -130,6 +130,7 @@ docker compose run --rm ingest python -m scripts.ingest --force
 ## Limites connues
 
 - Douze ouvertures ont un article. Pour les autres, l'agent donne le nom et les coups, sans explication.
+- Le LLM peut encore se tromper sur les échecs. Il reçoit les coups légaux, le classement des coups et le jugement de Stockfish, mais personne ne vérifie ses phrases. Un entraîneur doit relire avant tout usage avec des enfants.
 - Les vidéos sont trouvées par le nom de l'ouverture, pas par la position affichée. La note de faisabilité étudie ce point.
 - YouTube autorise 100 recherches par jour. Les résultats sont gardés en cache dans MongoDB.
 - Il n'y a ni compte utilisateur ni limitation de débit : c'est un POC local, à ne pas exposer sur Internet.

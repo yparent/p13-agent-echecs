@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -21,6 +21,7 @@ export class AgentPanelComponent {
   readonly ask = output<string>();
 
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** La vidéo ouverte se ferme quand l'analyse change. */
   readonly openVideo = linkedSignal<Analysis | null, Video | null>({
@@ -46,6 +47,8 @@ export class AgentPanelComponent {
     if (!question) return;
     this.ask.emit(question);
     this.question = '';
+    // La réponse s'affiche en haut du panneau, loin du champ de question.
+    this.host.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   isLink(source: string): boolean {
