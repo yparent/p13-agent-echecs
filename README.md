@@ -67,6 +67,43 @@ flowchart TD
 
 La collecte des données suit un ordre fixe, car la règle « Lichess d'abord, Stockfish ensuite » vient du cahier des charges et doit s'appliquer à chaque fois. Le LLM intervient après. Il rédige, et peut appeler lui-même les outils pour répondre à une question. Il est limité à quatre tours.
 
+### Les outils de l'agent
+
+Quand il lui manque une information, le LLM choisit un ou plusieurs de ces quatre outils. Il se décide en lisant leur description, dans [`tools.py`](backend/app/agent/tools.py).
+
+```mermaid
+flowchart LR
+  J([Position et question<br/>du joueur]) --> P[Collecte à ordre fixe<br/>théorie, moteur si besoin,<br/>articles, vidéos]
+  P -->|données réunies| C{{LLM : Claude<br/>4 tours au maximum}}
+  C --> R([Réponse au joueur])
+
+  C <-->|coups des maîtres ?| T1[get_theory_moves]
+  C <-->|ce coup est-il bon ?| T2[evaluate_position]
+  C <-->|quelle est l'idée ?| T3[search_opening_knowledge]
+  C <-->|une vidéo ?| T4[search_opening_videos]
+
+  T1 --> S1[Lichess<br/>ou répertoire local]
+  T2 --> S2[Stockfish]
+  T3 --> S3[(Milvus<br/>12 articles)]
+  T4 --> S4[YouTube]
+
+  classDef llm fill:#2d6650,stroke:#1a332b,color:#ffffff
+  classDef outil fill:#e6eee9,stroke:#2d6650,color:#1a332b
+  classDef source fill:#f5e8c7,stroke:#b8860b,color:#1a332b
+  class C llm
+  class T1,T2,T3,T4 outil
+  class S1,S2,S3,S4 source
+```
+
+| Outil | Ce qu'il reçoit | Ce qu'il renvoie |
+|---|---|---|
+| `get_theory_moves` | Une position FEN | Les coups joués par les maîtres et leurs statistiques |
+| `evaluate_position` | Une position FEN | Le score de Stockfish, le meilleur coup et la suite calculée |
+| `search_opening_knowledge` | Une question | Les quatre passages d'articles les plus proches |
+| `search_opening_videos` | Le nom anglais d'une ouverture | Des vidéos YouTube |
+
+Au quatrième tour, le LLM n'a plus d'outils et doit conclure. MongoDB n'est pas un outil de l'agent : le programme y range l'historique et le cache.
+
 Si Lichess ne répond pas, l'agent consulte le [répertoire d'ouvertures de Lichess](https://github.com/lichess-org/chess-openings), copié dans le dépôt. L'interface le signale.
 
 | Dossier | Contenu |
